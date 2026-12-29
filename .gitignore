@@ -1,0 +1,7 @@
+redist/*.zip
+dump/
+release/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

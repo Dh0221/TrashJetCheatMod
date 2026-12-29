@@ -118,7 +118,7 @@ try {
     Write-Host "TJCheatMenu 安装成功！" -ForegroundColor Green
     Write-Host "  游戏目录: $gameRoot"
     Write-Host "  Mod 目录: $destMod"
-    Write-Host "  进入游戏后按 F8 或 Insert 打开中文悬浮修改器面板。"
+    Write-Host "  进入游戏后按 F8 打开中文悬浮修改器面板（按 Esc 可逐层退出）。"
 }
 catch {
     Write-Host ("安装失败: " + $_.Exception.Message) -ForegroundColor Red

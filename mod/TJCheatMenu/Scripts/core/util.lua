@@ -61,9 +61,24 @@ function M.IsValid(obj)
     return ok and res == true
 end
 
+--- 判断对象或结构体是否可安全访问（UObject 需 IsValid()==true；StructProperty/table 非 nil 即可）
+local function canAccess(obj)
+    if obj == nil then
+        return false
+    end
+    local okHas, fn = pcall(function()
+        return obj.IsValid
+    end)
+    if okHas and type(fn) == "function" then
+        local okRes, res = pcall(fn, obj)
+        return okRes and res == true
+    end
+    return true
+end
+
 --- 安全读取属性
 function M.SafeGet(obj, field, default)
-    if not M.IsValid(obj) then
+    if not canAccess(obj) then
         return default
     end
     local ok, val = pcall(function()
@@ -77,7 +92,7 @@ end
 
 --- 安全写入属性
 function M.SafeSet(obj, field, value)
-    if not M.IsValid(obj) then
+    if not canAccess(obj) then
         return false
     end
     local ok = pcall(function()
@@ -88,7 +103,7 @@ end
 
 --- 安全写入并读回验证（标量精确比对，浮点按 tol 容差比对）
 function M.SafeSetVerified(obj, field, value, tol)
-    if not M.IsValid(obj) then
+    if not canAccess(obj) then
         return false, nil
     end
     local wrote = M.SafeSet(obj, field, value)

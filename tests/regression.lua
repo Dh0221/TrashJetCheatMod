@@ -80,7 +80,20 @@ local function makeWidget(classPath, name)
     w.AddChild = function(self, c) table.insert(self._children, c); return {} end
     w.AddChildToVerticalBox = function(self, c) table.insert(self._children, c); return { SetPadding = function() end, SetHorizontalAlignment = function() end, SetSize = function() end } end
     w.AddChildToHorizontalBox = function(self, c) table.insert(self._children, c); return { SetPadding = function() end, SetVerticalAlignment = function() end, SetSize = function() end } end
-    w.AddChildToCanvas = function(self, c) table.insert(self._children, c); return { SetAnchors = function() end, SetAlignment = function() end, SetOffsets = function() end, SetAutoSize = function() end } end
+    w.AddChildToCanvas = function(self, c)
+        table.insert(self._children, c)
+        local slot = makeValidObj("CanvasPanelSlot", "CanvasSlot_" .. tostring(c._name or ""), {
+            _anchors = nil,
+            _align   = nil,
+            _offsets = nil,
+        })
+        slot.SetAnchors = function(s, a) s._anchors = a end
+        slot.SetAlignment = function(s, a) s._align = a end
+        slot.SetOffsets = function(s, o) s._offsets = o end
+        slot.SetAutoSize = function(s, v) s._auto = v end
+        SimWorld.lastCanvasSlot = slot
+        return slot
+    end
     w.AddChildToOverlay = function(self, c) table.insert(self._children, c); return { SetHorizontalAlignment = function() end, SetVerticalAlignment = function() end } end
     w.SetContent = function(self, c) self._content = c end
     w.ClearChildren = function(self) self._children = {} end
@@ -1061,6 +1074,32 @@ runTest("P1-19 开关按钮带明确[开]/[关]文字，默认收藏不含危险
     for _, fav in ipairs(Prefs.CreateDefaults().favorites) do
         assert(fav ~= "next_day" and fav ~= "go_results" and fav ~= "force_fly")
     end
+    Panel.Close()
+end)
+
+runTest("P1-20 响应式原生锚点：16:10/720p/DPI缩放下靠右永远贴右侧不裁切", function()
+    resetSimWorld({})
+    Cheats.OnSessionChanged("s54")
+    Prefs.Data.panelPos = "right"
+    Prefs.Data.panelSize = "medium"
+
+    -- 16:10 屏 (2560x1600 -> 1080基准逻辑宽 1728) 靠右应使用 anchorX=1.0 与负 offsetLeft
+    local g1610 = Panel.ComputePanelGeometry(1728, 1080, "right", "medium")
+    assert(g1610.anchorX == 1.0 and g1610.offsetLeft == -(g1610.width + 20))
+    assert(g1610.left + g1610.width <= 1728 - 16)
+
+    local gLeft = Panel.ComputePanelGeometry(1280, 720, "left", "small")
+    assert(gLeft.anchorX == 0.0 and gLeft.offsetLeft == 20)
+
+    local gCenter = Panel.ComputePanelGeometry(1280, 720, "center", "large")
+    assert(gCenter.anchorX == 0.5 and gCenter.offsetLeft == -math.floor(gCenter.width / 2))
+
+    Panel.OnLevelChanged()
+    Panel.Open()
+    local slot = SimWorld.lastCanvasSlot
+    assert(slot ~= nil and slot._anchors ~= nil and slot._offsets ~= nil)
+    assert(slot._anchors.Minimum.X == 1.0 and slot._anchors.Maximum.X == 1.0, "默认靠右必须使用右侧锚点X=1.0")
+    assert(slot._offsets.Left == -(slot._offsets.Right + 20), "靠右偏移Left必须为-(width+20)")
     Panel.Close()
 end)
 

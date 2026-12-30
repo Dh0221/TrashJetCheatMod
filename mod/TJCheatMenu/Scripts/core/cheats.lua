@@ -1311,7 +1311,7 @@ function M.GetStatusSummary()
         if list then hazardCount = #list end
     end)
 
-    return string.format("[%s|%s] 第%d天 | $%d | 配额$%d/$%d | 耐久%s 油%s | 灾%d",
+    return string.format("[%s|%s] 第%d天 | $%d | 配额$%d/$%d\n耐久:%s | 燃油:%s | 灾害:%d",
         auth.roleLabel, Util.GetPhaseName(phase), day, money, quotaEarned, quota, hullStr, fuelStr, hazardCount)
 end
 

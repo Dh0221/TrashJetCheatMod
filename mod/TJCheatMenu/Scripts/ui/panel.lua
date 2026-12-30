@@ -85,48 +85,63 @@ local S = {
 -- ============================================================================
 
 function M.ComputePanelGeometry(viewportW, viewportH, posMode, sizeMode)
-    local vw = math.max(640, tonumber(viewportW) or 1920)
-    local vh = math.max(480, tonumber(viewportH) or 1080)
+    local vw = math.max(640, tonumber(viewportW) or 1280)
+    local vh = math.max(480, tonumber(viewportH) or 720)
     local margin = 16
+    local sideMargin = 20
     local dims = SIZE_DIMS[sizeMode] or SIZE_DIMS.medium
 
     local w = math.min(dims.w, math.max(300, vw - margin * 2))
     local h = math.min(dims.h, math.max(360, vh - margin * 2))
 
-    local left
+    local left, anchorX, offsetLeft
     if posMode == "left" then
-        left = margin
+        left = sideMargin
+        anchorX = 0.0
+        offsetLeft = sideMargin
     elseif posMode == "center" then
         left = math.floor((vw - w) / 2)
+        anchorX = 0.5
+        offsetLeft = -math.floor(w / 2)
     else
-        left = vw - w - 20
+        left = vw - w - sideMargin
+        anchorX = 1.0
+        offsetLeft = -(w + sideMargin)
     end
     left = math.max(margin, math.min(left, vw - w - margin))
 
     local top = math.max(margin, math.min(24, vh - h - margin))
     return {
-        left   = left,
-        top    = top,
-        width  = w,
-        height = h,
+        left       = left,
+        top        = top,
+        width      = w,
+        height     = h,
+        anchorX    = anchorX,
+        anchorY    = 0.0,
+        offsetLeft = offsetLeft,
     }
 end
 
 local function getViewportLogicalSize()
-    local vw, vh = 1920, 1080
+    -- 保守兜底 1280x720；水平位置由 UMG 原生 Anchors(0/0.5/1) 锁定，不依赖猜视口宽
+    local vw, vh = 1280, 720
     pcall(function()
-        local libCls = StaticFindObject("/Script/UMG.WidgetLayoutLibrary")
-        if Util.IsValid(libCls) then
-            local cdo = libCls:GetClassDefaultObject()
-            local pc = Util.GetLocalPC()
-            if Util.IsValid(cdo) and Util.IsValid(pc) then
-                local sz = cdo:GetViewportSize(pc)
-                local scale = cdo:GetViewportScale(pc)
-                if sz and sz.X > 100 and sz.Y > 100 then
-                    scale = (type(scale) == "number" and scale > 0.2) and scale or 1.0
-                    vw = sz.X / scale
-                    vh = sz.Y / scale
-                end
+        local pc = Util.GetLocalPC()
+        if not Util.IsValid(pc) then return end
+        local cdo = StaticFindObject("/Script/UMG.Default__WidgetLayoutLibrary")
+        if not Util.IsValid(cdo) then
+            local libCls = StaticFindObject("/Script/UMG.WidgetLayoutLibrary")
+            if Util.IsValid(libCls) and type(libCls.GetClassDefaultObject) == "function" then
+                cdo = libCls:GetClassDefaultObject()
+            end
+        end
+        if Util.IsValid(cdo) then
+            local sz = cdo:GetViewportSize(pc)
+            local scale = cdo:GetViewportScale(pc)
+            if sz and type(sz.X) == "number" and type(sz.Y) == "number" and sz.X > 100 and sz.Y > 100 then
+                scale = (type(scale) == "number" and scale > 0.2) and scale or 1.0
+                vw = sz.X / scale
+                vh = sz.Y / scale
             end
         end
     end)
@@ -140,9 +155,9 @@ local function applyPanelLayout()
     local vw, vh = getViewportLogicalSize()
     local geo = M.ComputePanelGeometry(vw, vh, Prefs.Data.panelPos, Prefs.Data.panelSize)
     pcall(function()
-        S.panelSlot:SetAnchors({ Minimum = { X = 0.0, Y = 0.0 }, Maximum = { X = 0.0, Y = 0.0 } })
+        S.panelSlot:SetAnchors({ Minimum = { X = geo.anchorX, Y = geo.anchorY }, Maximum = { X = geo.anchorX, Y = geo.anchorY } })
         S.panelSlot:SetAlignment({ X = 0.0, Y = 0.0 })
-        S.panelSlot:SetOffsets({ Left = geo.left, Top = geo.top, Right = geo.width, Bottom = geo.height })
+        S.panelSlot:SetOffsets({ Left = geo.offsetLeft, Top = geo.top, Right = geo.width, Bottom = geo.height })
         S.panelSlot:SetAutoSize(false)
     end)
 end
@@ -1233,7 +1248,7 @@ local function createShell()
         local tid = t.id
         local entry = addButtonToBucket(S.commonButtons, tabRow, true, "tab_" .. tid, t.title, COLORS.tabInactive, function()
             M.SwitchTab(tid)
-        end, nil, { fontSize = 11 })
+        end, nil, { fontSize = 11, padLeft = 1, padRight = 1 })
         table.insert(S.tabButtons, { tabId = tid, entry = entry })
     end
 

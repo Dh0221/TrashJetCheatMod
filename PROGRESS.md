@@ -2,8 +2,8 @@
 
 ## 当前基线与分支
 - **审查基线**：`337ac80cc755ee32aa33ce4e72c8673121c4b01e` (`v1.0.0`)
-- **当前分支**：`main`（已合并 `feat/player-experience-1.1.0`）
-- **工作版本**：`v1.1.0` 玩家体验改版（已合并推送至 `main`、已部署本地游戏目录并发布 `v1.1.0` Release）
+- **当前分支**：`main`
+- **工作版本**：`v1.1.1`（修复 16:10 / 非 1920 逻辑宽屏幕下面板右侧裁切与状态栏换行问题，已同步本地游戏目录与 GitHub Release）
 
 ---
 
@@ -32,7 +32,7 @@
 
 ## 本地测试结果（仅离线模拟回归）
 - **测试套件**：`tests/regression.lua`（基于 `lupa` Lua 5.5 虚拟机 + 模拟 UE4SS/UMG 桩）
-- **运行结果**：**`total=53, passed=53, failed=0`**（100% 通过）
+- **运行结果**：**`total=54, passed=54, failed=0`**（100% 通过）
 - **限制说明**：模拟桩环境无法真实执行 Unreal Engine 5.8 的物理碰撞、`IsInputKeyDown` 硬件键位拦截、Steam Listen Server 网络同步、UMG 实际像素渲染以及 `Esc` 是否同时触发原版暂停菜单。
 
 ---

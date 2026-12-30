@@ -146,4 +146,4 @@ LoopAsync(25, function()
     return false
 end)
 
-Util.Log("TJCheatMenu 1.1.0 已加载！单按 F8 打开/关闭面板（Esc 优先收起弹层）。")
+Util.Log("TJCheatMenu 1.1.1 已加载！单按 F8 打开/关闭面板（Esc 优先收起弹层）。")

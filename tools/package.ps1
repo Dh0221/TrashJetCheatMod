@@ -1,7 +1,7 @@
 ﻿# 打包更新包 (-update.zip) 或完整离线包 (-Full)
 [CmdletBinding()]
 param(
-    [string]$Version = "1.1.0",
+    [string]$Version = "1.1.1",
     [switch]$Full
 )
 
